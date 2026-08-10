@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Technosavvys IoT Dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card2: #1c2128;
+    --border: #30363d;
+    --border-bright: #388bfd40;
+    --cyan: #00e5ff;
+    --cyan-dim: #00b8d4;
+    --cyan-glow: #00e5ff22;
+    --teal: #1de9b6;
+    --teal-glow: #1de9b622;
+    --amber: #ffd740;
+    --amber-glow: #ffd74022;
+    --red: #ff5252;
+    --red-glow: #ff525222;
+    --green: #69ff47;
+    --green-glow: #69ff4722;
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --label: #8b949e;
+    --radius: 12px;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #000;
+    flex-shrink: 0;
+  }
+  .logo-mark img {
+    height: 25px;
+    width:25px;
+  }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  header span {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .status-dot {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--muted);
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .dot.offline { background: var(--red); box-shadow: 0 0 6px var(--red); animation: none; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* Device name banner */
+  .device-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cyan);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .device-icon {
+    font-size: 28px;
+  }
+  .device-info h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cyan);
+  }
+  .device-info p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .device-ip {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--label);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: monospace;
+  }
+
+  /* Metric cards row */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .metric-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .metric-card:hover { border-color: #484f58; }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .metric-card.temp::before { background: linear-gradient(90deg, var(--amber), var(--red)); }
+  .metric-card.humidity::before { background: linear-gradient(90deg, var(--cyan), var(--teal)); }
+
+  .metric-label {
+    font-size: 12px;
+    color: var(--label);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .metric-icon { font-size: 14px; }
+
+  .metric-value {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .metric-unit {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .metric-footer {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .temp-val { color: var(--amber); }
+  .humid-val { color: var(--cyan); }
+
+  /* Mini sparkline */
+  .sparkline { margin-top: 12px; height: 36px; }
+  .sparkline svg { width: 100%; height: 100%; }
+
+  /* Hacked banner - shown when device is in hacked mode */
+  .hacked-banner {
+    display: none;
+    background: linear-gradient(90deg, #ff525222, #ff525211);
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+    padding: 14px 22px;
+    align-items: center;
+    gap: 14px;
+    animation: hackedPulse 1.2s ease-in-out infinite;
+  }
+  .hacked-banner.show { display: flex; }
+  .hacked-banner .hacked-icon { font-size: 24px; }
+  .hacked-banner .hacked-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: 0.02em;
+  }
+  .hacked-banner .hacked-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  @keyframes hackedPulse {
+    0%,100% { box-shadow: 0 0 0px var(--red-glow); }
+    50% { box-shadow: 0 0 18px var(--red-glow); }
+  }
+
+  /* Hack the Node panel */
+  .hack-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .hack-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .hack-header h3 { font-size: 14px; font-weight: 600; }
+  .hack-header .tag {
+    font-size: 11px;
+    background: var(--red-glow);
+    color: var(--red);
+    border: 1px solid var(--red);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+  .hack-body {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  #hackNameInput {
+    flex: 1;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: var(--font);
+    outline: none;
+  }
+  #hackNameInput:focus { border-color: var(--red); }
+  .hack-btn {
+    background: var(--red);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .hack-btn:hover { opacity: 0.85; }
+  .hack-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .hack-status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 16px;
+  }
+  .hack-status.ok { color: var(--green); }
+  .hack-status.err { color: var(--red); }
+
+  /* Buzzer control */
+  .buzzer-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .buzzer-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .buzzer-header h3 { font-size: 14px; font-weight: 600; }
+  .buzzer-header .tag {
+    font-size: 11px;
+    background: var(--amber-glow);
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  .buzzer-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .threshold-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .threshold-row label {
+    font-size: 12px;
+    color: var(--label);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .threshold-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--amber);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+  .threshold-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--amber);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  .buzzer-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .buzzer-indicator {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    background: var(--green-glow);
+    border: 2px solid var(--green);
+    transition: all 0.3s;
+  }
+  .buzzer-indicator.active {
+    background: var(--red-glow);
+    border-color: var(--red);
+    animation: buzz 0.2s ease-in-out infinite alternate;
+  }
+  @keyframes buzz {
+    0% { transform: translateX(-2px); }
+    100% { transform: translateX(2px); }
+  }
+  .buzzer-state-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .buzzer-state-label.active { color: var(--red); }
+
+  .manual-toggle {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--label);
+  }
+  .toggle-switch {
+    position: relative;
+    width: 44px; height: 24px;
+  }
+  .toggle-switch input { display: none; }
+  .toggle-track {
+    width: 44px; height: 24px;
+    background: var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.25s;
+    position: relative;
+  }
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    top: 3px; left: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.25s;
+  }
+  .toggle-switch input:checked + .toggle-track {
+    background: var(--red);
+  }
+  .toggle-switch input:checked + .toggle-track::after {
+    transform: translateX(20px);
+  }
+
+  /* Accelerometer */
+  .accel-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .accel-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .accel-header h3 { font-size: 14px; font-weight: 600; }
+  .accel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .accel-axis {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .axis-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .ax { color: var(--red); }
+  .ay { color: var(--teal); }
+  .az { color: var(--cyan); }
+
+  .axis-val {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .axis-unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .axis-bar {
+    margin-top: 10px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .axis-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .ax .axis-bar-fill { background: var(--red); }
+  .ay .axis-bar-fill { background: var(--teal); }
+  .az .axis-bar-fill { background: var(--cyan); }
+
+  /* 3D orientation visual */
+  .accel-visual {
+    margin-top: 16px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .accel-visual canvas {
+    display: block;
+  }
+
+  /* API endpoint panel */
+  .api-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .api-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .api-header h3 { font-size: 14px; font-weight: 600; }
+  .endpoint-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .endpoint-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: monospace;
+  }
+  .method {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .method.get { background: #1a3a2a; color: var(--teal); border: 1px solid var(--teal); }
+  .method.post { background: #3a2a1a; color: var(--amber); border: 1px solid var(--amber); }
+  .ep-path { color: var(--cyan); flex: 1; }
+  .ep-desc { color: var(--muted); font-family: var(--font); font-size: 12px; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+  }
+
+  /* Live update bar */
+  .update-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 0;
+  }
+  .update-bar .interval-ctrl {
+    display: flex; align-items: center; gap: 8px;
+  }
+  select {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button {
+    background: var(--card2);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover { background: var(--cyan-glow); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark"><img src="Techno bg removed.png"></div>
+  <div>
+    <h1>Technosavvys IoT Dashboard</h1>
+    <span>ESP32 + DHT11 + MPU6050 · Real-time Monitor</span>
+  </div>
+  <div class="status-dot">
+    <div class="dot" id="connDot"></div>
+    <span id="connLabel">Connecting…</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Device Banner -->
+  <div class="device-banner">
+    <div class="device-icon">🔌</div>
+    <div class="device-info">
+      <h2 id="deviceName">Loading device…</h2>
+      <p>IoT Node · ESP32 · Technosavvys Workshop</p>
+    </div>
+    <div class="device-ip" id="deviceIP">192.168.x.x</div>
+  </div>
+
+  <!-- Hacked Banner (shown live when /data reports hacked:1) -->
+  <div class="hacked-banner" id="hackedBanner">
+    <div class="hacked-icon">🚨</div>
+    <div>
+      <div class="hacked-text">HACKED SUCCESSFULLY BY <span id="hackedByName">—</span></div>
+      <div class="hacked-sub">Sensors still reporting live · auto-reverts in a few seconds</div>
+    </div>
+  </div>
+
+  <!-- Hack the Node challenge panel -->
+  <div>
+    <div class="section-label">Hack the Node</div>
+    <div class="hack-card">
+      <div class="hack-header">
+        <span>🕹️</span>
+        <h3>Send your name to the ESP32</h3>
+        <span class="tag">POST /hack</span>
+      </div>
+      <div class="hack-body">
+        <input type="text" id="hackNameInput" placeholder="Your name…" maxlength="20">
+        <button class="hack-btn" id="hackBtn" onclick="sendHack()">Hack it</button>
+      </div>
+      <div class="hack-status" id="hackStatus"></div>
+    </div>
+  </div>
+
+  <!-- Update bar -->
+  <div class="update-bar">
+    <span>Last updated: <span id="lastUpdate">—</span></span>
+    <div class="interval-ctrl">
+      <label>Refresh:</label>
+      <select id="refreshInterval" onchange="setRefresh()">
+        <option value="2000">2s</option>
+        <option value="5000" selected>5s</option>
+        <option value="10000">10s</option>
+        <option value="30000">30s</option>
+      </select>
+      <button onclick="fetchData()">↻ Refresh now</button>
+    </div>
+  </div>
+
+  <!-- Temp + Humidity -->
+  <div>
+    <div class="section-label">Environment · DHT11</div>
+    <div class="metrics-grid">
+      <div class="metric-card temp">
+        <div class="metric-label"><span class="metric-icon">🌡️</span> Temperature</div>
+        <div class="metric-value temp-val"><span id="tempVal">--</span><span class="metric-unit">°C</span></div>
+        <div class="metric-footer">Threshold: <span id="threshDisplay">35</span>°C | Buzzer: <span id="buzzerState">OFF</span></div>
+        <div class="sparkline"><svg id="tempSpark"></svg></div>
+      </div>
+      <div class="metric-card humidity">
+        <div class="metric-label"><span class="metric-icon">💧</span> Humidity</div>
+        <div class="metric-value humid-val"><span id="humidVal">--</span><span class="metric-unit">%</span></div>
+        <div class="metric-footer">Relative humidity · DHT11 sensor</div>
+        <div class="sparkline"><svg id="humidSpark"></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buzzer Control -->
+  <div>
+    <div class="section-label">Buzzer Control</div>
+    <div class="buzzer-card">
+      <div class="buzzer-header">
+        <span>🔔</span>
+        <h3>Temperature Threshold Alert</h3>
+        <span class="tag">Auto + Manual</span>
+      </div>
+      <div class="buzzer-body">
+        <div class="threshold-row">
+          <label>Auto-trigger threshold</label>
+          <div class="threshold-input-row">
+            <input type="range" id="threshSlider" min="20" max="60" value="35"
+              oninput="updateThreshold(this.value)">
+            <span class="threshold-val" id="threshVal">35°C</span>
+          </div>
+          <div style="font-size:12px; color: var(--muted); margin-top:4px;">
+            Buzzer turns ON when temperature ≥ threshold
+          </div>
+          <button style="margin-top:10px; width:100%;" onclick="setThreshold()">
+            Apply threshold to ESP32
+          </button>
+
+          <div class="manual-toggle" style="margin-top:16px;">
+            <span>Manual override (force ON):</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="manualToggle" onchange="manualBuzzer()">
+              <div class="toggle-track"></div>
+            </label>
+          </div>
+        </div>
+        <div class="buzzer-status">
+          <div class="buzzer-indicator" id="buzzerIndicator">🔕</div>
+          <div class="buzzer-state-label" id="buzzerLabel">Buzzer OFF</div>
+          <div style="font-size:11px; color: var(--muted); text-align:center; margin-top:4px;">
+            Auto mode: compares live<br>temperature with threshold
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accelerometer -->
+  <div>
+    <div class="section-label">Motion & Orientation · MPU6050</div>
+    <div class="accel-card">
+      <div class="accel-header">
+        <span>📡</span>
+        <h3>Accelerometer — X / Y / Z</h3>
+      </div>
+      <div class="accel-grid">
+        <div class="accel-axis">
+          <div class="axis-label ax">X axis</div>
+          <div class="axis-val" style="color:var(--red)" id="axVal">--</div>
+          <div class="axis-unit">m/s²</div>
+          <div class="axis-bar"><div class="axis-bar-fill ax" id="axBar" style="width:50%"></div></div>
+        </div>
+        <div class="accel-axis">
+          <div class="axis-label ay">Y axis</div>
+          <div class="axis-val" style="color:var(--teal)" id="ayVal">--</div>
+          <div class="axis-unit">m/s²</div>
+          <div class="axis-bar"><div class="axis-bar-fill ay" id="ayBar" style="width:50%"></div></div>
+        </div>
+        <div class="accel-axis">
+          <div class="axis-label az">Z axis</div>
+          <div class="axis-val" style="color:var(--cyan)" id="azVal">--</div>
+          <div class="axis-unit">m/s²</div>
+          <div class="axis-bar"><div class="axis-bar-fill az" id="azBar" style="width:50%"></div></div>
+        </div>
+      </div>
+      <div class="accel-visual">
+        <canvas id="accelCanvas" width="360" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Endpoints -->
+  <div>
+    <div class="section-label">ESP32 API Endpoints</div>
+    <div class="api-card">
+      <div class="api-header">
+        <span>⚡</span>
+        <h3>HTTP Routes (host: <span id="esp32Host" style="color:var(--cyan)">192.168.x.x</span>)</h3>
+      </div>
+      <div class="endpoint-list">
+        <div class="endpoint-row"><span class="method get">GET</span><span class="ep-path">/data</span><span class="ep-desc">All sensor values JSON</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="ep-path">/</span><span class="ep-desc">Dashboard HTML (served by ESP32)</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="ep-path">/buzzer?state=1</span><span class="ep-desc">Turn buzzer ON (state=0 to turn OFF)</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="ep-path">/threshold?val=35</span><span class="ep-desc">Set temperature trigger threshold</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><span class="ep-path">/name</span><span class="ep-desc">Returns device display name</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><span class="ep-path">/hack?name=YourName</span><span class="ep-desc">Flash "Hacked by name" on OLED (auto-reverts)</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Technosavvys Technologies · IoT Workshop Dashboard · ESP32 + DHT11 + MPU6050
+</footer>
+
+<script>
+const ESP32_IP = window.location.hostname !== '' && window.location.hostname !== 'localhost'
+  ? window.location.origin
+  : 'http://172.16.54.144'; // ← Change this to your ESP32's IP
+
+let tempHistory = [];
+let humidHistory = [];
+let manualOn = false;
+let threshold = 35;
+let refreshTimer;
+
+function fmt(v, d=1) {
+  return (typeof v === 'number') ? v.toFixed(d) : '--';
+}
+
+function updateThreshold(val) {
+  threshold = parseInt(val);
+  document.getElementById('threshVal').textContent = threshold + '°C';
+  document.getElementById('threshDisplay').textContent = threshold;
+}
+
+async function setThreshold() {
+  try {
+    await fetch(`${ESP32_IP}/threshold?val=${threshold}`, { method: 'POST' });
+  } catch(e) {}
+}
+
+async function manualBuzzer() {
+  manualOn = document.getElementById('manualToggle').checked;
+  try {
+    await fetch(`${ESP32_IP}/buzzer?state=${manualOn ? 1 : 0}`, { method: 'POST' });
+  } catch(e) {}
+  updateBuzzerUI(manualOn);
+}
+
+function updateBuzzerUI(on) {
+  const ind = document.getElementById('buzzerIndicator');
+  const lbl = document.getElementById('buzzerLabel');
+  const stateSpan = document.getElementById('buzzerState');
+  if (on) {
+    ind.className = 'buzzer-indicator active';
+    ind.textContent = '🔔';
+    lbl.className = 'buzzer-state-label active';
+    lbl.textContent = 'Buzzer ON 🔔';
+    stateSpan.textContent = 'ON';
+    stateSpan.style.color = 'var(--red)';
+  } else {
+    ind.className = 'buzzer-indicator';
+    ind.textContent = '🔕';
+    lbl.className = 'buzzer-state-label';
+    lbl.textContent = 'Buzzer OFF';
+    stateSpan.textContent = 'OFF';
+    stateSpan.style.color = 'var(--green)';
+  }
+}
+
+async function sendHack() {
+  const input = document.getElementById('hackNameInput');
+  const btn = document.getElementById('hackBtn');
+  const status = document.getElementById('hackStatus');
+  const name = input.value.trim();
+
+  if (!name) {
+    status.className = 'hack-status err';
+    status.textContent = 'Enter a name first.';
+    return;
+  }
+
+  btn.disabled = true;
+  status.className = 'hack-status';
+  status.textContent = 'Sending…';
+
+  try {
+    const res = await fetch(`${ESP32_IP}/hack?name=${encodeURIComponent(name)}`, { method: 'POST' });
+    const d = await res.json();
+    if (res.ok && d.ok) {
+      status.className = 'hack-status ok';
+      status.textContent = `Success — check the OLED for "Hacked by ${d.name}"`;
+      showHackedBanner(d.name);
+    } else {
+      status.className = 'hack-status err';
+      status.textContent = d.error || 'Hack failed.';
+    }
+  } catch (e) {
+    status.className = 'hack-status err';
+    status.textContent = 'Could not reach ESP32 — check connection.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showHackedBanner(name) {
+  document.getElementById('hackedByName').textContent = name;
+  document.getElementById('hackedBanner').classList.add('show');
+}
+
+function hideHackedBanner() {
+  document.getElementById('hackedBanner').classList.remove('show');
+}
+
+function drawSparkline(svgId, data, color) {
+  const svg = document.getElementById(svgId);
+  if (!svg || data.length < 2) return;
+  const w = svg.clientWidth || 200;
+  const h = 36;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * w;
+    const y = h - ((v - min) / range) * (h - 4) - 2;
+    return `${x},${y}`;
+  }).join(' ');
+  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" opacity="0.8"/>`;
+}
+
+function drawAccelViz(ax, ay, az) {
+  const canvas = document.getElementById('accelCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bars = [
+    { label: 'X', val: ax, color: '#ff5252' },
+    { label: 'Y', val: ay, color: '#1de9b6' },
+    { label: 'Z', val: az, color: '#00e5ff' },
+  ];
+  const barW = 60, gap = 40;
+  const totalW = bars.length * barW + (bars.length - 1) * gap;
+  const startX = (W - totalW) / 2;
+  const maxAbs = 20;
+
+  bars.forEach((b, i) => {
+    const x = startX + i * (barW + gap);
+    const centerY = H / 2;
+    const pct = Math.min(Math.abs(b.val) / maxAbs, 1);
+    const barH = pct * (H / 2 - 12);
+    const fillH = barH;
+    const fillY = b.val >= 0 ? centerY - fillH : centerY;
+
+    ctx.fillStyle = '#1c2128';
+    ctx.strokeStyle = '#30363d';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x, 12, barW, H - 24, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = b.color + '99';
+    ctx.beginPath();
+    ctx.roundRect(x + 4, fillY, barW - 8, Math.max(fillH, 2), 3);
+    ctx.fill();
+
+    ctx.strokeStyle = '#30363d';
+    ctx.beginPath();
+    ctx.moveTo(x, centerY);
+    ctx.lineTo(x + barW, centerY);
+    ctx.stroke();
+
+    ctx.fillStyle = b.color;
+    ctx.font = '700 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, x + barW / 2, H - 2);
+
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = '600 10px monospace';
+    ctx.fillText(typeof b.val === 'number' ? b.val.toFixed(1) : '--', x + barW / 2, 10);
+  });
+}
+
+function axBarWidth(val) {
+  return Math.min(100, Math.max(0, ((val + 20) / 40) * 100));
+}
+
+async function fetchData() {
+  try {
+    const res = await fetch(`${ESP32_IP}/data`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+
+    // Connection status
+    document.getElementById('connDot').className = 'dot';
+    document.getElementById('connLabel').textContent = 'Connected';
+
+    // Device info
+    const name = d.name || 'ESP32-Node';
+    document.getElementById('deviceName').textContent = '📟 ' + name;
+    document.getElementById('deviceIP').textContent = ESP32_IP.replace('http://', '');
+    document.getElementById('esp32Host').textContent = ESP32_IP.replace('http://', '');
+
+    // Temperature
+    const temp = parseFloat(d.temperature);
+    if (!isNaN(temp)) {
+      document.getElementById('tempVal').textContent = temp.toFixed(1);
+      tempHistory.push(temp);
+      if (tempHistory.length > 30) tempHistory.shift();
+      drawSparkline('tempSpark', tempHistory, '#ffd740');
+
+      // Auto buzzer check
+      if (!manualOn) {
+        const shouldBuzz = temp >= threshold;
+        updateBuzzerUI(shouldBuzz);
+      }
+    }
+
+    // Humidity
+    const humid = parseFloat(d.humidity);
+    if (!isNaN(humid)) {
+      document.getElementById('humidVal').textContent = humid.toFixed(1);
+      humidHistory.push(humid);
+      if (humidHistory.length > 30) humidHistory.shift();
+      drawSparkline('humidSpark', humidHistory, '#00e5ff');
+    }
+
+    // Accelerometer
+    const ax = parseFloat(d.ax), ay = parseFloat(d.ay), az = parseFloat(d.az);
+    if (!isNaN(ax)) {
+      document.getElementById('axVal').textContent = ax.toFixed(2);
+      document.getElementById('axBar').style.width = axBarWidth(ax) + '%';
+    }
+    if (!isNaN(ay)) {
+      document.getElementById('ayVal').textContent = ay.toFixed(2);
+      document.getElementById('ayBar').style.width = axBarWidth(ay) + '%';
+    }
+    if (!isNaN(az)) {
+      document.getElementById('azVal').textContent = az.toFixed(2);
+      document.getElementById('azBar').style.width = axBarWidth(az) + '%';
+    }
+    drawAccelViz(isNaN(ax)?0:ax, isNaN(ay)?0:ay, isNaN(az)?0:az);
+
+    // Hacked mode banner - reflects live ESP32 state, not just the button click
+    if (d.hacked == 1 && d.hackedBy) {
+      showHackedBanner(d.hackedBy);
+    } else {
+      hideHackedBanner();
+    }
+
+    document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+
+  } catch(e) {
+    document.getElementById('connDot').className = 'dot offline';
+    document.getElementById('connLabel').textContent = 'Disconnected';
+    document.getElementById('lastUpdate').textContent = 'Failed — ' + new Date().toLocaleTimeString();
+    hideHackedBanner();
+    injectDemoData(); // show demo values when disconnected
+  }
+}
+
+function injectDemoData() {
+  const temp = 28 + Math.sin(Date.now() / 8000) * 6;
+  const humid = 58 + Math.cos(Date.now() / 6000) * 8;
+  const ax = Math.sin(Date.now() / 2000) * 3;
+  const ay = Math.cos(Date.now() / 2500) * 2;
+  const az = 9.8 + Math.sin(Date.now() / 3000) * 0.5;
+
+  document.getElementById('deviceName').textContent = '📟 Demo-IoT-Node';
+  document.getElementById('tempVal').textContent = temp.toFixed(1);
+  document.getElementById('humidVal').textContent = humid.toFixed(1);
+  document.getElementById('axVal').textContent = ax.toFixed(2);
+  document.getElementById('ayVal').textContent = ay.toFixed(2);
+  document.getElementById('azVal').textContent = az.toFixed(2);
+  document.getElementById('axBar').style.width = axBarWidth(ax) + '%';
+  document.getElementById('ayBar').style.width = axBarWidth(ay) + '%';
+  document.getElementById('azBar').style.width = axBarWidth(az) + '%';
+
+  tempHistory.push(temp); if (tempHistory.length > 30) tempHistory.shift();
+  humidHistory.push(humid); if (humidHistory.length > 30) humidHistory.shift();
+  drawSparkline('tempSpark', tempHistory, '#ffd740');
+  drawSparkline('humidSpark', humidHistory, '#00e5ff');
+  drawAccelViz(ax, ay, az);
+
+  if (!manualOn) updateBuzzerUI(temp >= threshold);
+  document.getElementById('lastUpdate').textContent = 'Demo · ' + new Date().toLocaleTimeString();
+}
+
+function setRefresh() {
+  clearInterval(refreshTimer);
+  const ms = parseInt(document.getElementById('refreshInterval').value);
+  refreshTimer = setInterval(fetchData, ms);
+}
+
+fetchData();
+setRefresh();
+</script>
+</body>
+</html>
